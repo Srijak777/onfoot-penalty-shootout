@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ONFOOT Penalty Shootout</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <main class="game">
+
+        <header class="top">
+            <span class="logo">ONFOOT</span>
+            <h1>Penalty Shootout</h1>
+            <p class="hint">Pick a corner and beat the keeper. You get 5 shots.</p>
+        </header>
+
+        <section class="scoreboard">
+            <div class="box">
+                <span class="label">Goals</span>
+                <span class="value" id="goals">0</span>
+            </div>
+            <div class="box">
+                <span class="label">Shots left</span>
+                <span class="value" id="shots-left">5</span>
+            </div>
+            <div class="box">
+                <span class="label">Best</span>
+                <span class="value" id="best">0</span>
+            </div>
+        </section>
+
+        <section class="field" id="field">
+            <div class="goal">
+                <span class="keeper at-middle" id="keeper">🧤</span>
+            </div>
+
+            <div class="zones">
+                <button class="zone" data-zone="left" aria-label="Shoot left">Left</button>
+                <button class="zone" data-zone="middle" aria-label="Shoot middle">Middle</button>
+                <button class="zone" data-zone="right" aria-label="Shoot right">Right</button>
+            </div>
+
+            <span class="ball" id="ball">⚽</span>
+            <p class="message" id="message" aria-live="polite"></p>
+        </section>
+
+        <section class="history" id="history" aria-label="Shot results"></section>
+
+        <button class="restart" id="restart">Play again</button>
+
+        <p class="keys">Keyboard: ← Left, ↑ Middle, → Right</p>
+
+    </main>
+
+    <script src="script.js"></script>
+</body>
+</html>

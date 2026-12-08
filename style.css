@@ -1,0 +1,292 @@
+:root {
+    --primary: #185FA5;
+    --primary-light: #E6F1FB;
+    --text: #1B2430;
+    --muted: #5F6672;
+    --border: #E2E5EA;
+
+    --field-height: max(300px, 52vh);
+    --goal-left: 8%;
+    --goal-width: 84%;
+    --zone-left: 22%;
+    --zone-right: 78%;
+    --keeper-size: 44px;
+    --ball-size: 38px;
+    --message-size: 30px;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: "Inter", Arial, sans-serif;
+    background: #fff;
+    color: var(--text);
+}
+
+.game {
+    width: 100%;
+    min-height: 100vh;
+    padding: 14px;
+    background: #fff;
+}
+
+.top {
+    text-align: center;
+    margin-bottom: 14px;
+}
+
+.logo {
+    color: var(--primary);
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+h1 {
+    font-size: 24px;
+    font-weight: 700;
+    margin: 2px 0 4px;
+}
+
+.hint {
+    font-size: 13px;
+    color: var(--muted);
+}
+
+.scoreboard {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+.box {
+    padding: 8px 4px;
+    text-align: center;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+}
+
+.label {
+    display: block;
+    font-size: 11px;
+    color: var(--muted);
+}
+
+.value {
+    font-size: 20px;
+    font-weight: 700;
+}
+
+.field {
+    position: relative;
+    height: var(--field-height);
+    overflow: hidden;
+    border-radius: 14px;
+    background: repeating-linear-gradient(90deg, #3FA34D 0, #3FA34D 40px, #4CB85B 40px, #4CB85B 80px);
+}
+
+.goal {
+    position: absolute;
+    top: 4%;
+    left: var(--goal-left);
+    width: var(--goal-width);
+    height: 41%;
+    border: 4px solid #fff;
+    border-bottom: none;
+    background: repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.18) 0, rgba(255, 255, 255, 0.18) 2px, transparent 2px, transparent 10px);
+}
+
+.zones {
+    position: absolute;
+    top: 4%;
+    left: var(--goal-left);
+    width: var(--goal-width);
+    height: 41%;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+}
+
+.zone {
+    border: none;
+    background: transparent;
+    color: rgba(255, 255, 255, 0.85);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    padding-bottom: 6px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    cursor: pointer;
+}
+
+.zone:hover {
+    background: rgba(255, 255, 255, 0.18);
+}
+
+.zone:disabled {
+    cursor: not-allowed;
+    background: transparent;
+}
+
+.keeper {
+    position: absolute;
+    bottom: 4px;
+    font-size: var(--keeper-size);
+    transform: translateX(-50%);
+    transition: left 0.35s ease, transform 0.35s ease;
+}
+
+.keeper.at-left {
+    left: var(--zone-left);
+    transform: translateX(-50%) rotate(-30deg);
+}
+
+.keeper.at-middle {
+    left: 50%;
+    transform: translateX(-50%);
+}
+
+.keeper.at-right {
+    left: var(--zone-right);
+    transform: translateX(-50%) rotate(30deg);
+}
+
+.ball {
+    position: absolute;
+    left: 50%;
+    bottom: 24px;
+    font-size: var(--ball-size);
+    transform: translateX(-50%) scale(1);
+    transition: left 0.5s ease, bottom 0.5s ease, transform 0.5s ease;
+}
+
+.ball.to-left {
+    left: var(--zone-left);
+    bottom: 59%;
+    transform: translateX(-50%) scale(0.7);
+}
+
+.ball.to-middle {
+    left: 50%;
+    bottom: 59%;
+    transform: translateX(-50%) scale(0.7);
+}
+
+.ball.to-right {
+    left: var(--zone-right);
+    bottom: 59%;
+    transform: translateX(-50%) scale(0.7);
+}
+
+.message {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 52%;
+    padding: 0 10px;
+    text-align: center;
+    font-size: var(--message-size);
+    font-weight: 800;
+    line-height: 1.1;
+    color: #fff;
+    text-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+}
+
+.message.win {
+    color: #FFF3A0;
+}
+
+.message.save {
+    color: #FFD2D2;
+}
+
+.history {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    min-height: 32px;
+    margin: 12px 0;
+    font-size: 22px;
+}
+
+.restart {
+    display: none;
+    width: 100%;
+    padding: 12px;
+    border: none;
+    border-radius: 10px;
+    background: var(--primary);
+    color: #fff;
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.restart.show {
+    display: block;
+}
+
+.keys {
+    margin-top: 10px;
+    text-align: center;
+    font-size: 12px;
+    color: var(--muted);
+}
+
+@media (min-width: 900px) {
+    :root {
+        --field-height: 58vh;
+        --goal-left: 20%;
+        --goal-width: 60%;
+        --zone-left: 30%;
+        --zone-right: 70%;
+        --keeper-size: 80px;
+        --ball-size: 64px;
+        --message-size: 56px;
+    }
+
+    .game {
+        padding: 24px 6%;
+    }
+
+    h1 {
+        font-size: 40px;
+    }
+
+    .hint {
+        font-size: 16px;
+    }
+
+    .scoreboard {
+        max-width: 700px;
+        margin: 0 auto 18px;
+    }
+
+    .label {
+        font-size: 14px;
+    }
+
+    .value {
+        font-size: 30px;
+    }
+
+    .zone {
+        font-size: 16px;
+    }
+
+    .history {
+        font-size: 32px;
+    }
+
+    .restart {
+        max-width: 360px;
+        margin: 0 auto;
+    }
+}
