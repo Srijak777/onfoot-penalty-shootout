@@ -137,9 +137,35 @@ zoneButtons.forEach(function (button) {
     });
 });
 
-restartBtn.addEventListener("click", restartGame);
+const infoBtn = document.getElementById("info-btn");
+const popup = document.getElementById("popup");
+const popupClose = document.getElementById("popup-close");
+
+function openPopup() {
+    popup.classList.add("show");
+}
+
+function closePopup() {
+    popup.classList.remove("show");
+}
+
+infoBtn.addEventListener("click", openPopup);
+popupClose.addEventListener("click", closePopup);
+
+popup.addEventListener("click", function (event) {
+    if (event.target === popup) {
+        closePopup();
+    }
+});
 
 document.addEventListener("keydown", function (event) {
+    if (popup.classList.contains("show")) {
+        if (event.key === "Escape") {
+            closePopup();
+        }
+        return;
+    }
+
     if (event.key === "ArrowLeft") {
         shoot("left");
     } else if (event.key === "ArrowUp") {

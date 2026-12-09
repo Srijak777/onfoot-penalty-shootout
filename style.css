@@ -290,3 +290,72 @@ h1 {
         margin: 0 auto;
     }
 }
+
+.info-btn {
+    position: fixed;
+    right: 20px;
+    bottom: 18px;
+    border: none;
+    background: transparent;
+    color: var(--text);
+    font-size: 30px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.popup-overlay {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5);
+    align-items: center;
+    justify-content: center;
+    z-index: 10;
+}
+
+.popup-overlay.show {
+    display: flex;
+}
+
+.popup {
+    position: relative;
+    width: calc(100% - 32px);
+    max-width: 614px;
+    padding: 44px 40px 36px;
+    background: #EDE7E6;
+    border-radius: 4px;
+}
+
+.popup h2 {
+    font-size: 16px;
+    margin-top: 16px;
+}
+
+.popup h2:first-of-type {
+    margin-top: 0;
+}
+
+.popup p {
+    font-size: 16px;
+    color: var(--muted);
+    line-height: 1.3;
+    text-align: justify;
+}
+
+.popup strong {
+    color: var(--text);
+}
+
+.popup-close {
+    position: absolute;
+    top: 14px;
+    right: 22px;
+    border: none;
+    background: transparent;
+    font-size: 30px;
+    color: var(--muted);
+    cursor: pointer;
+}
