@@ -154,7 +154,32 @@ levelButtons.forEach(function (button) {
     });
 });
 restartBtn.addEventListener("click", restartGame);
+// Disclaimer and credits popup
+const infoBtn = getElement("info-btn");
+const popup = getElement("popup");
+const popupClose = getElement("popup-close");
+function openPopup() {
+    popup.classList.add("show");
+}
+function closePopup() {
+    popup.classList.remove("show");
+}
+infoBtn.addEventListener("click", openPopup);
+popupClose.addEventListener("click", closePopup);
+// A click on the dark background also closes the popup
+popup.addEventListener("click", function (event) {
+    if (event.target === popup) {
+        closePopup();
+    }
+});
 document.addEventListener("keydown", function (event) {
+    // Arrow keys do not shoot while the popup is open
+    if (popup.classList.contains("show")) {
+        if (event.key === "Escape") {
+            closePopup();
+        }
+        return;
+    }
     if (event.key === "ArrowLeft") {
         shoot("left");
     }

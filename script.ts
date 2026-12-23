@@ -182,7 +182,38 @@ levelButtons.forEach(function (button) {
 
 restartBtn.addEventListener("click", restartGame);
 
+// Disclaimer and credits popup
+const infoBtn = getElement<HTMLButtonElement>("info-btn");
+const popup = getElement<HTMLDivElement>("popup");
+const popupClose = getElement<HTMLButtonElement>("popup-close");
+
+function openPopup(): void {
+    popup.classList.add("show");
+}
+
+function closePopup(): void {
+    popup.classList.remove("show");
+}
+
+infoBtn.addEventListener("click", openPopup);
+popupClose.addEventListener("click", closePopup);
+
+// A click on the dark background also closes the popup
+popup.addEventListener("click", function (event: MouseEvent) {
+    if (event.target === popup) {
+        closePopup();
+    }
+});
+
 document.addEventListener("keydown", function (event: KeyboardEvent) {
+    // Arrow keys do not shoot while the popup is open
+    if (popup.classList.contains("show")) {
+        if (event.key === "Escape") {
+            closePopup();
+        }
+        return;
+    }
+
     if (event.key === "ArrowLeft") {
         shoot("left");
     } else if (event.key === "ArrowUp") {
