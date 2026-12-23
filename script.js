@@ -1,33 +1,44 @@
+"use strict";
 const TOTAL_SHOTS = 5;
 const ZONES = ["left", "middle", "right"];
-// Chance (0 to 1) that the keeper saves a shot. 0.25 means about 1 save in every 4 shots.
-const SAVE_CHANCE = 0.25;
-
+const SAVE_CHANCE = {
+    easy: 0.15,
+    medium: 0.25,
+    hard: 0.45
+};
 let shotsTaken = 0;
 let goals = 0;
 let locked = false;
-
-const ball = document.getElementById("ball");
-const keeper = document.getElementById("keeper");
-const message = document.getElementById("message");
-const goalsEl = document.getElementById("goals");
-const shotsLeftEl = document.getElementById("shots-left");
-const bestEl = document.getElementById("best");
-const historyEl = document.getElementById("history");
-const restartBtn = document.getElementById("restart");
+let difficulty = "medium";
+// Finds an element by id and fails loudly if the HTML does not have it
+function getElement(id) {
+    const element = document.getElementById(id);
+    if (!element) {
+        throw new Error("Missing element: #" + id);
+    }
+    return element;
+}
+const ball = getElement("ball");
+const keeper = getElement("keeper");
+const message = getElement("message");
+const goalsEl = getElement("goals");
+const shotsLeftEl = getElement("shots-left");
+const bestEl = getElement("best");
+const historyEl = getElement("history");
+const restartBtn = getElement("restart");
 const zoneButtons = document.querySelectorAll(".zone");
-
+const levelButtons = document.querySelectorAll(".level");
 let best = 0;
 try {
     best = Number(localStorage.getItem("onfootBest")) || 0;
-} catch (error) {
+}
+catch (error) {
     best = 0;
 }
-bestEl.textContent = best;
-
+bestEl.textContent = String(best);
 function keeperChoice(playerZone) {
     // Sometimes the keeper guesses right and saves the shot.
-    if (Math.random() < SAVE_CHANCE) {
+    if (Math.random() < SAVE_CHANCE[difficulty]) {
         return playerZone;
     }
     // Otherwise the keeper dives to one of the other two sides, so it is a goal.
@@ -36,90 +47,91 @@ function keeperChoice(playerZone) {
     });
     return otherZones[Math.floor(Math.random() * otherZones.length)];
 }
-
 function setButtons(enabled) {
     zoneButtons.forEach(function (button) {
         button.disabled = !enabled;
     });
 }
-
+// Difficulty can only be changed before the first shot of a game
+function setLevelButtons(enabled) {
+    levelButtons.forEach(function (button) {
+        button.disabled = !enabled;
+    });
+}
+function chooseDifficulty(level) {
+    difficulty = level;
+    levelButtons.forEach(function (button) {
+        button.classList.toggle("active", button.dataset.level === level);
+    });
+}
 function showMessage(text, type) {
     message.textContent = text;
     message.className = "message " + type;
 }
-
 function updateScore() {
-    goalsEl.textContent = goals;
-    shotsLeftEl.textContent = TOTAL_SHOTS - shotsTaken;
+    goalsEl.textContent = String(goals);
+    shotsLeftEl.textContent = String(TOTAL_SHOTS - shotsTaken);
 }
-
 function shoot(playerZone) {
     if (locked || shotsTaken >= TOTAL_SHOTS) {
         return;
     }
-
     locked = true;
     setButtons(false);
+    setLevelButtons(false);
     shotsTaken++;
-
     const keeperZone = keeperChoice(playerZone);
     ball.className = "ball to-" + playerZone;
     keeper.className = "keeper at-" + keeperZone;
-
     setTimeout(function () {
         const span = document.createElement("span");
-
         if (playerZone === keeperZone) {
             showMessage("SAVED!", "save");
             span.textContent = "❌";
-        } else {
+        }
+        else {
             goals++;
             showMessage("GOAL!", "win");
             span.textContent = "⚽";
         }
-
         historyEl.appendChild(span);
         updateScore();
     }, 500);
-
     setTimeout(nextRound, 1500);
 }
-
 function nextRound() {
     ball.className = "ball";
     keeper.className = "keeper at-middle";
     message.textContent = "";
-
     if (shotsTaken >= TOTAL_SHOTS) {
         endGame();
-    } else {
+    }
+    else {
         locked = false;
         setButtons(true);
     }
 }
-
 function endGame() {
     let text = "Keep practising!";
     if (goals === TOTAL_SHOTS) {
         text = "Perfect! You are a legend!";
-    } else if (goals >= 3) {
+    }
+    else if (goals >= 3) {
         text = "Nice shooting!";
     }
-
     showMessage(goals + " / " + TOTAL_SHOTS + " " + text, "win");
-
     if (goals > best) {
         best = goals;
-        bestEl.textContent = best;
+        bestEl.textContent = String(best);
         try {
-            localStorage.setItem("onfootBest", best);
-        } catch (error) {
+            localStorage.setItem("onfootBest", String(best));
+        }
+        catch (error) {
+            // Storage can be blocked, so the best score is just not saved
         }
     }
-
     restartBtn.classList.add("show");
 }
-
 function restartGame() {
     shotsTaken = 0;
     goals = 0;
@@ -127,52 +139,30 @@ function restartGame() {
     historyEl.innerHTML = "";
     message.textContent = "";
     restartBtn.classList.remove("show");
+    setLevelButtons(true);
     updateScore();
     setButtons(true);
 }
-
 zoneButtons.forEach(function (button) {
     button.addEventListener("click", function () {
         shoot(button.dataset.zone);
     });
 });
-
-const infoBtn = document.getElementById("info-btn");
-const popup = document.getElementById("popup");
-const popupClose = document.getElementById("popup-close");
-
-function openPopup() {
-    popup.classList.add("show");
-}
-
-function closePopup() {
-    popup.classList.remove("show");
-}
-
-infoBtn.addEventListener("click", openPopup);
-popupClose.addEventListener("click", closePopup);
-
-popup.addEventListener("click", function (event) {
-    if (event.target === popup) {
-        closePopup();
-    }
+levelButtons.forEach(function (button) {
+    button.addEventListener("click", function () {
+        chooseDifficulty(button.dataset.level);
+    });
 });
-
+restartBtn.addEventListener("click", restartGame);
 document.addEventListener("keydown", function (event) {
-    if (popup.classList.contains("show")) {
-        if (event.key === "Escape") {
-            closePopup();
-        }
-        return;
-    }
-
     if (event.key === "ArrowLeft") {
         shoot("left");
-    } else if (event.key === "ArrowUp") {
+    }
+    else if (event.key === "ArrowUp") {
         shoot("middle");
-    } else if (event.key === "ArrowRight") {
+    }
+    else if (event.key === "ArrowRight") {
         shoot("right");
     }
 });
-
 updateScore();
