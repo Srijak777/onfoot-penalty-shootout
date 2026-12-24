@@ -1,10 +1,8 @@
-// The only three places a shot or a dive can go
 type Zone = "left" | "middle" | "right";
 type MessageType = "win" | "save";
 
-const TOTAL_SHOTS: number = 5;
-const ZONES: readonly Zone[] = ["left", "middle", "right"];
-// Chance (0 to 1) that the keeper saves a shot on each difficulty
+const TOTAL_SHOTS = 5;
+const ZONES: Zone[] = ["left", "middle", "right"];
 type Difficulty = "easy" | "medium" | "hard";
 const SAVE_CHANCE: Record<Difficulty, number> = {
     easy: 0.15,
@@ -17,40 +15,24 @@ let goals = 0;
 let locked = false;
 let difficulty: Difficulty = "medium";
 
-// Finds an element by id and fails loudly if the HTML does not have it
-function getElement<T extends HTMLElement>(id: string): T {
-    const element = document.getElementById(id);
-    if (!element) {
-        throw new Error("Missing element: #" + id);
-    }
-    return element as T;
-}
-
-const ball = getElement<HTMLSpanElement>("ball");
-const keeper = getElement<HTMLSpanElement>("keeper");
-const message = getElement<HTMLParagraphElement>("message");
-const goalsEl = getElement<HTMLSpanElement>("goals");
-const shotsLeftEl = getElement<HTMLSpanElement>("shots-left");
-const bestEl = getElement<HTMLSpanElement>("best");
-const historyEl = getElement<HTMLElement>("history");
-const restartBtn = getElement<HTMLButtonElement>("restart");
+const ball = document.getElementById("ball") as HTMLElement;
+const keeper = document.getElementById("keeper") as HTMLElement;
+const message = document.getElementById("message") as HTMLElement;
+const goalsEl = document.getElementById("goals") as HTMLElement;
+const shotsLeftEl = document.getElementById("shots-left") as HTMLElement;
+const bestEl = document.getElementById("best") as HTMLElement;
+const historyEl = document.getElementById("history") as HTMLElement;
+const restartBtn = document.getElementById("restart") as HTMLButtonElement;
 const zoneButtons = document.querySelectorAll<HTMLButtonElement>(".zone");
 const levelButtons = document.querySelectorAll<HTMLButtonElement>(".level");
 
-let best = 0;
-try {
-    best = Number(localStorage.getItem("onfootBest")) || 0;
-} catch (error) {
-    best = 0;
-}
+let best = Number(localStorage.getItem("onfootBest")) || 0;
 bestEl.textContent = String(best);
 
 function keeperChoice(playerZone: Zone): Zone {
-    // Sometimes the keeper guesses right and saves the shot.
     if (Math.random() < SAVE_CHANCE[difficulty]) {
         return playerZone;
     }
-    // Otherwise the keeper dives to one of the other two sides, so it is a goal.
     const otherZones = ZONES.filter(function (zone) {
         return zone !== playerZone;
     });
@@ -63,7 +45,6 @@ function setButtons(enabled: boolean): void {
     });
 }
 
-// Difficulty can only be changed before the first shot of a game
 function setLevelButtons(enabled: boolean): void {
     levelButtons.forEach(function (button) {
         button.disabled = !enabled;
@@ -146,11 +127,7 @@ function endGame(): void {
     if (goals > best) {
         best = goals;
         bestEl.textContent = String(best);
-        try {
-            localStorage.setItem("onfootBest", String(best));
-        } catch (error) {
-            // Storage can be blocked, so the best score is just not saved
-        }
+        localStorage.setItem("onfootBest", String(best));
     }
 
     restartBtn.classList.add("show");
@@ -182,10 +159,9 @@ levelButtons.forEach(function (button) {
 
 restartBtn.addEventListener("click", restartGame);
 
-// Disclaimer and credits popup
-const infoBtn = getElement<HTMLButtonElement>("info-btn");
-const popup = getElement<HTMLDivElement>("popup");
-const popupClose = getElement<HTMLButtonElement>("popup-close");
+const infoBtn = document.getElementById("info-btn") as HTMLElement;
+const popup = document.getElementById("popup") as HTMLElement;
+const popupClose = document.getElementById("popup-close") as HTMLElement;
 
 function openPopup(): void {
     popup.classList.add("show");
@@ -198,7 +174,6 @@ function closePopup(): void {
 infoBtn.addEventListener("click", openPopup);
 popupClose.addEventListener("click", closePopup);
 
-// A click on the dark background also closes the popup
 popup.addEventListener("click", function (event: MouseEvent) {
     if (event.target === popup) {
         closePopup();
@@ -206,7 +181,6 @@ popup.addEventListener("click", function (event: MouseEvent) {
 });
 
 document.addEventListener("keydown", function (event: KeyboardEvent) {
-    // Arrow keys do not shoot while the popup is open
     if (popup.classList.contains("show")) {
         if (event.key === "Escape") {
             closePopup();

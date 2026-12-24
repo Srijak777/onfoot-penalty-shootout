@@ -10,38 +10,22 @@ let shotsTaken = 0;
 let goals = 0;
 let locked = false;
 let difficulty = "medium";
-// Finds an element by id and fails loudly if the HTML does not have it
-function getElement(id) {
-    const element = document.getElementById(id);
-    if (!element) {
-        throw new Error("Missing element: #" + id);
-    }
-    return element;
-}
-const ball = getElement("ball");
-const keeper = getElement("keeper");
-const message = getElement("message");
-const goalsEl = getElement("goals");
-const shotsLeftEl = getElement("shots-left");
-const bestEl = getElement("best");
-const historyEl = getElement("history");
-const restartBtn = getElement("restart");
+const ball = document.getElementById("ball");
+const keeper = document.getElementById("keeper");
+const message = document.getElementById("message");
+const goalsEl = document.getElementById("goals");
+const shotsLeftEl = document.getElementById("shots-left");
+const bestEl = document.getElementById("best");
+const historyEl = document.getElementById("history");
+const restartBtn = document.getElementById("restart");
 const zoneButtons = document.querySelectorAll(".zone");
 const levelButtons = document.querySelectorAll(".level");
-let best = 0;
-try {
-    best = Number(localStorage.getItem("onfootBest")) || 0;
-}
-catch (error) {
-    best = 0;
-}
+let best = Number(localStorage.getItem("onfootBest")) || 0;
 bestEl.textContent = String(best);
 function keeperChoice(playerZone) {
-    // Sometimes the keeper guesses right and saves the shot.
     if (Math.random() < SAVE_CHANCE[difficulty]) {
         return playerZone;
     }
-    // Otherwise the keeper dives to one of the other two sides, so it is a goal.
     const otherZones = ZONES.filter(function (zone) {
         return zone !== playerZone;
     });
@@ -52,7 +36,6 @@ function setButtons(enabled) {
         button.disabled = !enabled;
     });
 }
-// Difficulty can only be changed before the first shot of a game
 function setLevelButtons(enabled) {
     levelButtons.forEach(function (button) {
         button.disabled = !enabled;
@@ -123,12 +106,7 @@ function endGame() {
     if (goals > best) {
         best = goals;
         bestEl.textContent = String(best);
-        try {
-            localStorage.setItem("onfootBest", String(best));
-        }
-        catch (error) {
-            // Storage can be blocked, so the best score is just not saved
-        }
+        localStorage.setItem("onfootBest", String(best));
     }
     restartBtn.classList.add("show");
 }
@@ -154,10 +132,9 @@ levelButtons.forEach(function (button) {
     });
 });
 restartBtn.addEventListener("click", restartGame);
-// Disclaimer and credits popup
-const infoBtn = getElement("info-btn");
-const popup = getElement("popup");
-const popupClose = getElement("popup-close");
+const infoBtn = document.getElementById("info-btn");
+const popup = document.getElementById("popup");
+const popupClose = document.getElementById("popup-close");
 function openPopup() {
     popup.classList.add("show");
 }
@@ -166,14 +143,12 @@ function closePopup() {
 }
 infoBtn.addEventListener("click", openPopup);
 popupClose.addEventListener("click", closePopup);
-// A click on the dark background also closes the popup
 popup.addEventListener("click", function (event) {
     if (event.target === popup) {
         closePopup();
     }
 });
 document.addEventListener("keydown", function (event) {
-    // Arrow keys do not shoot while the popup is open
     if (popup.classList.contains("show")) {
         if (event.key === "Escape") {
             closePopup();
